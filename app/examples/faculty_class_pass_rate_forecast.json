@@ -1,0 +1,17 @@
+{
+  "snapshot_week": 2.0,
+  "class_average_previous_gpa": 5.56,
+  "class_average_attendance": 97.46,
+  "class_attendance_stddev": 7.47,
+  "class_quiz_average": 74.76,
+  "class_quiz_stddev": 5.79,
+  "class_assignment_completion_rate": 0.755,
+  "class_late_submission_rate": 0.226,
+  "class_midterm_average": 70.25,
+  "class_engagement_average": 38.79,
+  "class_topic_mastery_average": 45.39,
+  "class_high_risk_student_count": 12.0,
+  "class_intervention_count": 2.0,
+  "syllabus_completion_pct": 11.67,
+  "sessions_completed_pct": 14.43
+}

@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+.venv/
+
+# Do not add redundant regenerated raw data files.
+data/generated/
+data/*.csv
+!data/sample/*.csv
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

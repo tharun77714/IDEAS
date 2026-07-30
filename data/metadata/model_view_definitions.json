@@ -1,0 +1,176 @@
+{
+  "gpa_prediction_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_final_gpa",
+      "target_final_cgpa"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "subject_score_prediction_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_subject_final_score"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "grade_classification_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_final_grade"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "pass_fail_prediction_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_subject_pass_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "improvement_prediction_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_gpa_change",
+      "target_improved_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "semester_failure_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_semester_failure_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "backlog_prediction_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_new_backlog_count",
+      "target_backlog_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "attendance_risk_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_future_low_attendance_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "academic_probation_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_academic_probation_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "topic_mastery_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_future_topic_mastery",
+      "target_topic_status"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "learning_recommendation_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_recommended_difficulty"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "faculty_class_forecast_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_final_class_average",
+      "target_final_class_pass_rate",
+      "target_class_failure_count",
+      "target_class_backlog_count"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ],
+    "training_note": "Aggregate to one row per offering_id and snapshot_week before training."
+  },
+  "weak_topic_detection_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_weak_topic_flag"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ]
+  },
+  "intervention_effectiveness_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [
+      "target_intervention_success_flag",
+      "target_score_gain_after_intervention"
+    ],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ],
+    "training_note": "Filter to previous_intervention_count > 0."
+  },
+  "student_clustering_dataset": {
+    "record_type": "STUDENT_SUBJECT_WEEK",
+    "targets": [],
+    "exclude_from_features": [
+      "target_*",
+      "cluster_id_reference",
+      "gender_category"
+    ],
+    "evaluation_reference": "cluster_id_reference"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "snapshot_week": 2.0,
+  "previous_cumulative_gpa": 5.76,
+  "current_backlog_count": 2.0,
+  "credits_failed_previous_semester": 6.0,
+  "attendance_pct_to_date": 91.74,
+  "quiz_average_score": 66.35,
+  "assignment_average_score": 64.06,
+  "midterm_score": 66.7,
+  "lms_engagement_score": 0.684,
+  "academic_load_index": 0.98,
+  "attendance_risk_score": 0.0,
+  "exam_readiness_score": 66.02,
+  "topic_mastery_average": 0.483
+}

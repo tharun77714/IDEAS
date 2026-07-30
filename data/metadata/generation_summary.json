@@ -1,0 +1,25 @@
+{
+  "rows": 1000000,
+  "columns": 288,
+  "seed": 20260725,
+  "student_population": 50000,
+  "semesters": 6,
+  "subjects_per_semester": 5,
+  "prediction_snapshots": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16
+  ],
+  "grain": "one student + one subject + one semester + one prediction snapshot week",
+  "master_directory": "C:\\Users\\Kotha\\Documents\\Codex\\2026-07-25\\so\\outputs\\student_faculty_analytics_1m\\master_dataset",
+  "master_parts": 40,
+  "master_file_pattern": "master_dataset/part_*.csv.gz",
+  "dictionary_file": "C:\\Users\\Kotha\\Documents\\Codex\\2026-07-25\\so\\outputs\\student_faculty_analytics_1m\\data_dictionary.csv",
+  "model_view_definitions": "C:\\Users\\Kotha\\Documents\\Codex\\2026-07-25\\so\\outputs\\student_faculty_analytics_1m\\model_view_definitions.json",
+  "note": "Target columns represent future outcomes. Do not use target_* or cluster_id_reference as model inputs."
+}

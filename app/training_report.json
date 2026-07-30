@@ -1,0 +1,377 @@
+{
+  "project_objective": "Use a large synthetic education dataset to generate accurate, explainable insights and predictions for students and faculty, then expose saved models through a CLI and a curl-compatible HTTP API.",
+  "important_interpretation": "Metrics validate recovery of relationships intentionally embedded in synthetic data. They are not evidence about real students or a real institution.",
+  "rows_used": 1000000,
+  "unique_students": 4167,
+  "target_consistency": "GPA, subject score, pass/fail, semester failure, and probation labels were consolidated so the same entity has one final outcome across snapshot weeks.",
+  "models": {
+    "gpa_prediction": {
+      "algorithm": "HistGradientBoostingRegressor",
+      "task": "regression",
+      "target": "consistent_final_gpa",
+      "metrics": {
+        "mae": 0.331409,
+        "rmse": 0.415198,
+        "r2": 0.570033
+      },
+      "feature_importance": [
+        {
+          "feature": "previous_semester_gpa",
+          "importance": 0.769178
+        },
+        {
+          "feature": "academic_readiness_index",
+          "importance": 0.069561
+        },
+        {
+          "feature": "midterm_score",
+          "importance": 0.011302
+        },
+        {
+          "feature": "quiz_average_score",
+          "importance": 0.008736
+        },
+        {
+          "feature": "assignment_average_score",
+          "importance": 0.006457
+        },
+        {
+          "feature": "lms_engagement_score",
+          "importance": 0.004687
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.004367
+        },
+        {
+          "feature": "attendance_pct_to_date",
+          "importance": 0.003541
+        }
+      ]
+    },
+    "subject_score_prediction": {
+      "algorithm": "HistGradientBoostingRegressor",
+      "task": "regression",
+      "target": "consistent_subject_score",
+      "metrics": {
+        "mae": 10.378478,
+        "rmse": 12.991675,
+        "r2": 0.145527
+      },
+      "feature_importance": [
+        {
+          "feature": "previous_semester_gpa",
+          "importance": 0.042449
+        },
+        {
+          "feature": "exam_readiness_score",
+          "importance": 0.036221
+        },
+        {
+          "feature": "academic_readiness_index",
+          "importance": 0.034693
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.02699
+        },
+        {
+          "feature": "academic_load_index",
+          "importance": 0.024068
+        },
+        {
+          "feature": "attendance_pct_to_date",
+          "importance": 0.00631
+        },
+        {
+          "feature": "topic_mastery_average",
+          "importance": 0.004344
+        },
+        {
+          "feature": "lms_engagement_score",
+          "importance": 0.00422
+        }
+      ]
+    },
+    "pass_fail_prediction": {
+      "algorithm": "HistGradientBoostingClassifier",
+      "task": "classification",
+      "target": "consistent_fail_flag",
+      "metrics": {
+        "accuracy": 0.633108,
+        "balanced_accuracy": 0.635862,
+        "precision": 0.181487,
+        "recall": 0.63942,
+        "f1": 0.282728,
+        "roc_auc": 0.690473,
+        "positive_rate": 0.113085
+      },
+      "feature_importance": [
+        {
+          "feature": "exam_readiness_score",
+          "importance": 0.035069
+        },
+        {
+          "feature": "academic_readiness_index",
+          "importance": 0.033084
+        },
+        {
+          "feature": "academic_load_index",
+          "importance": 0.016368
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.0078
+        },
+        {
+          "feature": "assessments_missed",
+          "importance": 0.004661
+        },
+        {
+          "feature": "attendance_pct_to_date",
+          "importance": 0.003732
+        },
+        {
+          "feature": "previous_backlog_count",
+          "importance": 0.002616
+        },
+        {
+          "feature": "assignment_average_score",
+          "importance": 0.002252
+        }
+      ]
+    },
+    "semester_failure_prediction": {
+      "algorithm": "HistGradientBoostingClassifier",
+      "task": "classification",
+      "target": "consistent_semester_failure",
+      "metrics": {
+        "accuracy": 0.676646,
+        "balanced_accuracy": 0.679938,
+        "precision": 0.300084,
+        "recall": 0.684911,
+        "f1": 0.417324,
+        "roc_auc": 0.746616,
+        "positive_rate": 0.169068
+      },
+      "feature_importance": [
+        {
+          "feature": "previous_cumulative_gpa",
+          "importance": 0.079789
+        },
+        {
+          "feature": "exam_readiness_score",
+          "importance": 0.041468
+        },
+        {
+          "feature": "lms_engagement_score",
+          "importance": 0.016746
+        },
+        {
+          "feature": "credits_failed_previous_semester",
+          "importance": 0.007343
+        },
+        {
+          "feature": "attendance_pct_to_date",
+          "importance": 0.005467
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.004805
+        },
+        {
+          "feature": "topic_mastery_average",
+          "importance": 0.004239
+        },
+        {
+          "feature": "assignment_average_score",
+          "importance": 0.003792
+        }
+      ]
+    },
+    "attendance_risk_prediction": {
+      "algorithm": "HistGradientBoostingClassifier",
+      "task": "classification",
+      "target": "target_future_low_attendance_flag",
+      "metrics": {
+        "accuracy": 0.88731,
+        "balanced_accuracy": 0.908111,
+        "precision": 0.417598,
+        "recall": 0.933013,
+        "f1": 0.57696,
+        "roc_auc": 0.969809,
+        "positive_rate": 0.082363
+      },
+      "feature_importance": [
+        {
+          "feature": "attendance_pct_to_date",
+          "importance": 0.434955
+        },
+        {
+          "feature": "study_schedule_consistency",
+          "importance": 0.000403
+        },
+        {
+          "feature": "attendance_last_4_weeks_pct",
+          "importance": 0.000206
+        },
+        {
+          "feature": "attendance_last_2_weeks_pct",
+          "importance": 0.000201
+        },
+        {
+          "feature": "attendance_slope",
+          "importance": 7.1e-05
+        },
+        {
+          "feature": "lms_engagement_score",
+          "importance": 6.7e-05
+        },
+        {
+          "feature": "consecutive_absences",
+          "importance": 5.9e-05
+        },
+        {
+          "feature": "commute_distance_km",
+          "importance": 3.2e-05
+        }
+      ]
+    },
+    "academic_probation_prediction": {
+      "algorithm": "HistGradientBoostingClassifier",
+      "task": "classification",
+      "target": "consistent_academic_probation",
+      "metrics": {
+        "accuracy": 0.7744,
+        "balanced_accuracy": 0.788789,
+        "precision": 0.206623,
+        "recall": 0.805466,
+        "f1": 0.328879,
+        "roc_auc": 0.870491,
+        "positive_rate": 0.068627
+      },
+      "feature_importance": [
+        {
+          "feature": "previous_semester_gpa",
+          "importance": 0.160732
+        },
+        {
+          "feature": "midterm_score",
+          "importance": 0.017039
+        },
+        {
+          "feature": "assignment_average_score",
+          "importance": 0.014462
+        },
+        {
+          "feature": "quiz_average_score",
+          "importance": 0.014424
+        },
+        {
+          "feature": "credits_completed_previous_semester",
+          "importance": 0.009227
+        },
+        {
+          "feature": "topic_mastery_average",
+          "importance": 0.007665
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.003867
+        },
+        {
+          "feature": "previous_backlog_count",
+          "importance": 0.003288
+        }
+      ]
+    },
+    "topic_mastery_prediction": {
+      "algorithm": "HistGradientBoostingRegressor",
+      "task": "regression",
+      "target": "target_future_topic_mastery",
+      "metrics": {
+        "mae": 0.056243,
+        "rmse": 0.070493,
+        "r2": 0.683076
+      },
+      "feature_importance": [
+        {
+          "feature": "topic_prerequisite_mastery",
+          "importance": 0.601608
+        },
+        {
+          "feature": "topic_previous_mastery",
+          "importance": 0.066732
+        },
+        {
+          "feature": "topic_accuracy",
+          "importance": 0.045406
+        },
+        {
+          "feature": "concept_learning_rate",
+          "importance": 0.005658
+        },
+        {
+          "feature": "learning_gain_rate",
+          "importance": 0.004164
+        },
+        {
+          "feature": "lms_engagement_score",
+          "importance": 0.002978
+        },
+        {
+          "feature": "topic_retries",
+          "importance": 0.001013
+        },
+        {
+          "feature": "snapshot_week",
+          "importance": 0.000788
+        }
+      ]
+    },
+    "faculty_class_pass_rate_forecast": {
+      "algorithm": "HistGradientBoostingRegressor",
+      "task": "regression",
+      "target": "target_final_class_pass_rate",
+      "metrics": {
+        "mae": 0.002216,
+        "rmse": 0.002823,
+        "r2": 0.967976
+      },
+      "feature_importance": [
+        {
+          "feature": "class_high_risk_student_count",
+          "importance": 1.122747
+        },
+        {
+          "feature": "class_average_previous_gpa",
+          "importance": 0.050362
+        },
+        {
+          "feature": "class_topic_mastery_average",
+          "importance": 0.037575
+        },
+        {
+          "feature": "class_intervention_count",
+          "importance": 0.01615
+        },
+        {
+          "feature": "class_midterm_average",
+          "importance": 0.005858
+        },
+        {
+          "feature": "class_engagement_average",
+          "importance": 0.004812
+        },
+        {
+          "feature": "class_quiz_average",
+          "importance": 0.004294
+        },
+        {
+          "feature": "class_average_attendance",
+          "importance": 0.000557
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "snapshot_week": 2.0,
+  "previous_cumulative_gpa": 5.76,
+  "previous_semester_gpa": 6.04,
+  "current_backlog_count": 2.0,
+  "previous_backlog_count": 2.0,
+  "credits_completed_previous_semester": 0.0,
+  "credits_failed_previous_semester": 6.0,
+  "attendance_risk_score": 0.0,
+  "academic_load_index": 0.98,
+  "quiz_average_score": 66.35,
+  "assignment_average_score": 64.06,
+  "midterm_score": 66.7,
+  "topic_mastery_average": 0.483
+}
