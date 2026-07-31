@@ -1,104 +1,134 @@
 # Student and Faculty Predictive Analytics
 
-This repository is a complete synthetic-data ML project for helping students and faculty understand academic performance patterns. It includes a 1-million-row, 288-column synthetic dataset, ready-to-use trained models, a command-line predictor, and a local HTTP API.
+A complete synthetic-data machine-learning project for student and faculty analytics. It contains a 1-million-row, 288-column dataset, eight ready-to-use gradient-boosted tree models, a CLI, and a deploy-ready FastAPI service with optional bearer authentication.
 
-> Important: every row and prediction is synthetic. This project demonstrates ML workflows and intentionally embedded patterns; it must not be used to make real high-stakes academic decisions.
+> All data and predictions are synthetic demonstrations. They must not be used for real high-stakes academic decisions.
 
-## What a user can do immediately
+## Ready predictions
 
-After installing the packages, a user can run a prediction without training anything again. The saved models are already in `app/models/`.
+| Prediction | ML task | Status |
+|---|---|---|
+| GPA | Regression | Ready |
+| Subject score | Regression | Experimental |
+| Pass/fail risk | Classification | Experimental |
+| Semester-failure risk | Classification | Supporting |
+| Attendance risk | Classification | Recommended |
+| Academic-probation risk | Classification | Recommended |
+| Topic mastery | Regression | Recommended |
+| Faculty class pass-rate forecast | Regression | Recommended |
 
-The ready API provides these predictions:
+The dataset supports all 15 planned analytics modules. See the [predictive-analysis guide](docs/PREDICTIVE_ANALYSIS_GUIDE.md) and the [project report](docs/PROJECT_REPORT.md).
 
-| Prediction | Type |
-|---|---|
-| GPA prediction | Regression |
-| Subject-score prediction | Regression |
-| Topic-mastery prediction | Regression |
-| Faculty class pass-rate forecast | Regression |
-| Pass/fail risk | Classification |
-| Semester-failure risk | Classification |
-| Attendance risk | Classification |
-| Academic-probation risk | Classification |
+## Quick start
 
-The dataset and documentation also support all 15 planned analytics modules, including backlog, improvement, weak-topic detection, intervention effectiveness, clustering, and learning recommendations. See [the predictive-analysis guide](docs/PREDICTIVE_ANALYSIS_GUIDE.md).
-
-## Quick start on Windows
-
-Install Python 3.11 or newer, then open PowerShell and run:
+Install Python 3.11 or newer, then run:
 
 ```powershell
 git clone https://github.com/tharun77714/IDEAS.git
 cd IDEAS
 python -m pip install -r app\requirements.txt
 python app\predict_cli.py --list-models
-```
-
-Run a ready GPA prediction:
-
-```powershell
 python app\predict_cli.py --model gpa_prediction --input-file app\examples\gpa_prediction.json
 ```
 
-## Start the prediction API
+The trained `.joblib` files are included, so prediction users do not need to retrain anything.
 
-Run this once and keep the PowerShell window open:
+## Start the FastAPI service
+
+Open mode is convenient for a local demonstration:
 
 ```powershell
 python app\api_server.py --host 127.0.0.1 --port 8000
 ```
 
-Open a second PowerShell window and check that it is working:
+Open these URLs:
 
-```powershell
-curl.exe http://127.0.0.1:8000/health
-```
+- Health: <http://127.0.0.1:8000/health>
+- Interactive Swagger UI: <http://127.0.0.1:8000/docs>
+- OpenAPI specification: <http://127.0.0.1:8000/openapi.json>
 
-Ask for a GPA prediction:
+Run a curl prediction from a second PowerShell window:
 
 ```powershell
 curl.exe -X POST http://127.0.0.1:8000/predict `
   -H "Content-Type: application/json" `
-  -d "{\"model\":\"gpa_prediction\",\"features\":{\"snapshot_week\":8,\"attendance_pct_to_date\":82,\"quiz_average_score\":70,\"assignment_completion_rate\":0.9,\"assignment_average_score\":74,\"assessments_missed\":0,\"late_submission_count\":1,\"midterm_score\":68,\"exam_readiness_score\":70,\"previous_backlog_count\":0,\"topic_mastery_average\":0.7,\"attendance_risk_score\":0.15,\"academic_readiness_index\":0.72,\"academic_load_index\":0.95}}"
+  --data-binary "@app\examples\api_gpa_request.json"
 ```
 
-`curl` is only a terminal tool for calling the API. A website, Android app, Postman, or Python program can send the same JSON request to `/predict`.
+## Optional bearer authentication
+
+The authentication hook is disabled when `API_BEARER_TOKEN` is unset. Enable it before starting the API:
+
+```powershell
+$env:API_BEARER_TOKEN = "replace-with-a-long-random-secret"
+$env:ALLOWED_ORIGINS = "http://localhost:3000"
+python app\api_server.py --host 127.0.0.1 --port 8000
+```
+
+`/health` and `/docs` remain public. `/models` and `/predict` then require a bearer token:
+
+```powershell
+curl.exe http://127.0.0.1:8000/models `
+  -H "Authorization: Bearer $env:API_BEARER_TOKEN"
+
+curl.exe -X POST http://127.0.0.1:8000/predict `
+  -H "Authorization: Bearer $env:API_BEARER_TOKEN" `
+  -H "Content-Type: application/json" `
+  --data-binary "@app\examples\api_gpa_request.json"
+```
+
+This token check is a deployment placeholder, not a complete student identity system. A production institution should replace or extend it with its real OAuth/JWT provider, roles, token rotation, audit logging, rate limits, and HTTPS termination.
+
+## Deploy with Docker
+
+Build and run the same API anywhere Docker is supported:
+
+```powershell
+docker build -t student-analytics-api .
+docker run --rm -p 8000:8000 `
+  -e API_BEARER_TOKEN="replace-with-a-long-random-secret" `
+  -e ALLOWED_ORIGINS="https://your-frontend.example" `
+  student-analytics-api
+```
+
+The included `Procfile` provides an alternative launch command for platforms that use a `PORT` environment variable.
 
 ## Repository layout
 
-| Folder | Contents |
+| Path | Contents |
 |---|---|
-| `app/` | Saved models, API, CLI, training code, metrics, and valid example inputs |
-| `data/full/` | 40 compressed Git LFS partitions containing all 1,000,000 rows |
-| `data/sample/` | A 2,000-row ordinary CSV that opens easily in Excel |
-| `data/metadata/` | Data dictionary, generation summary, and machine-readable model views |
-| `data/generate_student_analytics.py` | Reproducible synthetic dataset generator |
-| `docs/` | Dataset details and the guide for all planned predictive analyses |
+| `app/` | FastAPI, CLI, training pipeline, examples, reports, and eight saved models |
+| `tests/` | API health, prediction, and bearer-authentication checks |
+| `data/full/` | 40 Git LFS partitions containing all 1,000,000 rows |
+| `data/sample/` | 2,000-row CSV that opens easily in Excel |
+| `data/metadata/` | Data dictionary, generation summary, and model-view definitions |
+| `data/generate_student_analytics.py` | Reproducible synthetic-data generator |
+| `docs/` | Project report and guides |
+| `Dockerfile` | Portable API container |
 
-## Dataset download note
+## Full dataset
 
-The 1-million-row dataset is stored as 40 compressed Git LFS files, totalling about 400 MB. If your clone shows tiny pointer files rather than real `.csv.gz` files, install [Git LFS](https://git-lfs.com/) and run:
+The full dataset is about 400 MB compressed and is stored in Git LFS. If the partition files appear as tiny text pointers, install [Git LFS](https://git-lfs.com/) and run:
 
 ```powershell
 git lfs pull
 ```
 
-The uncompressed 1.3 GB CSV and its duplicate compressed single-file copy are intentionally not included, because the 40 partitions contain the same complete data in a GitHub-friendly form.
+The 40 partitions contain the complete million rows. Redundant 1.3 GB uncompressed and duplicate single-file copies are intentionally excluded.
 
-## Retrain the models (optional)
-
-Training is not needed for ordinary predictions. To train new models from the complete partitioned dataset:
+## Optional retraining
 
 ```powershell
 python app\train_high_accuracy.py --dataset data\full --output-dir app
 ```
 
-This overwrites the saved model files in `app/models/`; use a different `--output-dir` if you want to preserve the included models.
+Use a different output directory if you want to preserve the included trained models. Target columns and `cluster_id_reference` must never be used as prediction inputs.
 
-## Project results
+## Test the API
 
-The final models use gradient-boosted decision trees. This is an ensemble of decision trees, selected because it handles the non-linear relationships in academic tabular data well. Read [the insights report](app/INSIGHTS_REPORT.md) and [the training report](app/training_report.json) for metrics and limitations.
+```powershell
+python -m pip install -r app\requirements-dev.txt
+python -m pytest -q
+```
 
-## For a website or mobile app
-
-Start the API, then send JSON to `POST /predict`. The request must contain a model name and every required numeric feature. `GET /models` lists the required features for each saved model. The default address, `127.0.0.1`, works only on the computer that starts the API. Deploy it to a secured server before allowing external users to access it.
+Detailed metrics, feature importance, limitations, reproducibility steps, and conclusions are in the [submission report](docs/PROJECT_REPORT.md).

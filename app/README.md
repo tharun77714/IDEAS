@@ -1,5 +1,7 @@
 # High-Accuracy Synthetic Student and Faculty Analytics
 
+The saved models are exposed through FastAPI with automatic documentation at `/docs`. Optional bearer-token protection is enabled by setting `API_BEARER_TOKEN`; see the repository root README for deployment instructions.
+
 ## Project objective
 
 Use a large synthetic education dataset to generate accurate, explainable insights and predictions for students and faculty. Saved models are loaded through a command-line interface or a curl-compatible HTTP API that answers a user query.
@@ -75,4 +77,3 @@ curl.exe -X POST http://127.0.0.1:8000/predict `
 ```
 
 The response includes the prediction, probability, threshold, main model drivers, and a synthetic-data notice.
-

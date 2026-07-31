@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -7,10 +8,16 @@ import joblib
 import numpy as np
 
 
+@lru_cache(maxsize=32)
+def _load_artifact_file(path: str) -> dict[str, Any]:
+    """Load each saved model once per API process."""
+    return joblib.load(path)
+
+
 def available_models(models_dir: str | Path) -> list[dict[str, Any]]:
     results = []
     for path in sorted(Path(models_dir).glob("*.joblib")):
-        artifact = joblib.load(path)
+        artifact = _load_artifact_file(str(path.resolve()))
         results.append(
             {
                 "name": artifact["name"],
@@ -29,7 +36,7 @@ def load_artifact(models_dir: str | Path, model_name: str) -> dict[str, Any]:
     if not path.exists():
         names = [model["name"] for model in available_models(models_dir)]
         raise ValueError(f"Unknown model '{model_name}'. Available models: {names}")
-    return joblib.load(path)
+    return _load_artifact_file(str(path.resolve()))
 
 
 def _feature_row(artifact: dict[str, Any], supplied: dict[str, Any]) -> np.ndarray:
@@ -91,4 +98,3 @@ def predict(artifact: dict[str, Any], supplied: dict[str, Any]) -> dict[str, Any
         "It is not a real-world high-stakes academic decision."
     )
     return response
-
