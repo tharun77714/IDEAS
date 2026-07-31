@@ -1,74 +1,139 @@
 from __future__ import annotations
 
 import argparse
-import json
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
+import secrets
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
+
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field
 
 from ml_service import available_models, load_artifact, predict
 
 
-class Handler(BaseHTTPRequestHandler):
-    models_dir: Path
+PROJECT_DIR = Path(__file__).resolve().parent
+DEFAULT_MODELS_DIR = PROJECT_DIR / "models"
+security = HTTPBearer(auto_error=False)
 
-    def respond(self, status: int, payload: Any) -> None:
-        body = json.dumps(payload, indent=2).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        self.wfile.write(body)
 
-    def do_GET(self) -> None:
-        if self.path == "/health":
-            self.respond(200, {"status": "ok", "service": "student-analytics-ml-v2"})
-        elif self.path == "/models":
-            self.respond(200, {"models": available_models(self.models_dir)})
-        else:
-            self.respond(404, {"error": "Use GET /health, GET /models, or POST /predict"})
+def configured_models_dir() -> Path:
+    return Path(os.getenv("MODELS_DIR", str(DEFAULT_MODELS_DIR))).resolve()
 
-    def do_POST(self) -> None:
-        if self.path != "/predict":
-            self.respond(404, {"error": "Use POST /predict"})
-            return
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-            model_name = body.get("model")
-            features = body.get("features")
-            if not model_name or not isinstance(features, dict):
-                raise ValueError("Provide 'model' and a 'features' object")
-            self.respond(200, predict(load_artifact(self.models_dir, model_name), features))
-        except (ValueError, json.JSONDecodeError) as error:
-            self.respond(400, {"error": str(error)})
-        except Exception as error:
-            self.respond(500, {"error": f"Prediction failed: {error}"})
 
-    def log_message(self, format: str, *args: Any) -> None:
-        print(f"{self.client_address[0]} - {format % args}")
+def configured_origins() -> list[str]:
+    value = os.getenv("ALLOWED_ORIGINS", "*")
+    origins = [origin.strip() for origin in value.split(",") if origin.strip()]
+    return origins or ["*"]
+
+
+def require_bearer_token(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
+) -> None:
+    """Enable bearer authentication only when API_BEARER_TOKEN is configured."""
+    expected_token = os.getenv("API_BEARER_TOKEN", "").strip()
+    if not expected_token:
+        return
+    if (
+        credentials is None
+        or credentials.scheme.lower() != "bearer"
+        or not secrets.compare_digest(credentials.credentials, expected_token)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid bearer token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+class PredictionRequest(BaseModel):
+    model: str = Field(min_length=1, description="Saved model name from GET /models")
+    features: dict[str, float] = Field(
+        description="Numeric feature values required by the selected model"
+    )
+
+
+app = FastAPI(
+    title="Student and Faculty Predictive Analytics API",
+    version="3.0.0",
+    description=(
+        "Deploy-ready API for predictions from models trained on synthetic education data. "
+        "These outputs are demonstrations, not real high-stakes academic decisions."
+    ),
+)
+
+origins = configured_origins()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=origins != ["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.get("/", tags=["Service"])
+def service_info() -> dict[str, Any]:
+    return {
+        "service": "student-analytics-ml",
+        "version": app.version,
+        "documentation": "/docs",
+        "health": "/health",
+        "models": "/models",
+        "predict": "/predict",
+        "bearer_auth_enabled": bool(os.getenv("API_BEARER_TOKEN", "").strip()),
+    }
+
+
+@app.get("/health", tags=["Service"])
+def health() -> dict[str, Any]:
+    models_dir = configured_models_dir()
+    return {
+        "status": "ok" if models_dir.is_dir() else "degraded",
+        "service": "student-analytics-ml-v3",
+        "model_count": len(list(models_dir.glob("*.joblib"))),
+        "bearer_auth_enabled": bool(os.getenv("API_BEARER_TOKEN", "").strip()),
+    }
+
+
+@app.get(
+    "/models",
+    tags=["Models"],
+    dependencies=[Depends(require_bearer_token)],
+)
+def list_models() -> dict[str, Any]:
+    return {"models": available_models(configured_models_dir())}
+
+
+@app.post(
+    "/predict",
+    tags=["Predictions"],
+    dependencies=[Depends(require_bearer_token)],
+)
+def create_prediction(request: PredictionRequest) -> dict[str, Any]:
+    try:
+        artifact = load_artifact(configured_models_dir(), request.model)
+        return predict(artifact, request.features)
+    except ValueError as error:
+        message = str(error)
+        code = (
+            status.HTTP_404_NOT_FOUND
+            if message.startswith("Unknown model")
+            else status.HTTP_400_BAD_REQUEST
+        )
+        raise HTTPException(status_code=code, detail=message) from error
 
 
 def main() -> None:
-    project = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Serve trained models through HTTP.")
-    parser.add_argument("--models-dir", default=str(project / "models"))
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser = argparse.ArgumentParser(description="Serve trained models with FastAPI.")
+    parser.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8000")))
     args = parser.parse_args()
-    Handler.models_dir = Path(args.models_dir)
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"API running at http://{args.host}:{args.port}")
-    print("GET /health | GET /models | POST /predict")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("Stopping API")
-    finally:
-        server.server_close()
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":
     main()
-

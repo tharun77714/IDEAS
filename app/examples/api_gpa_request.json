@@ -1,0 +1,18 @@
+{
+  "model": "gpa_prediction",
+  "features": {
+    "snapshot_week": 2.0,
+    "previous_semester_gpa": 6.04,
+    "previous_cumulative_gpa": 5.76,
+    "gpa_trend": 0.13,
+    "attendance_pct_to_date": 91.74,
+    "quiz_average_score": 66.35,
+    "assignment_average_score": 64.06,
+    "midterm_score": 66.7,
+    "study_hours_weekly": 6.43,
+    "lms_engagement_score": 0.684,
+    "topic_mastery_average": 0.483,
+    "academic_load_index": 0.98,
+    "academic_readiness_index": 0.697
+  }
+}

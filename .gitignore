@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 .venv/
+.env
+.pytest_cache/
 
 # Do not add redundant regenerated raw data files.
 data/generated/
